@@ -1,0 +1,128 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Manage Users - BALLOTBOXX{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5 fade-in-up">
+    <div>
+        <h2 class="fw-bold">Manage Users</h2>
+        <p class="text-muted mb-0">Control voter access and verification</p>
+    </div>
+    <a href="{{ url_for('admin.add_member') }}" class="btn btn-primary rounded-pill px-4 shadow-sm">
+        <i class="bi bi-person-plus me-2"></i> Add Voter
+    </a>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card glass-card h-100 border-0 fade-in-up delay-1">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-white p-3 me-3 shadow-sm">
+                    <i class="bi bi-people text-primary fs-4"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 fw-bold" style="color: #4a4a6a;">{{ users|length }}</h3>
+                    <small class="text-muted uppercase fw-bold">Total Users</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card glass-card h-100 border-0 fade-in-up delay-2">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-white p-3 me-3 shadow-sm">
+                    <i class="bi bi-hourglass-split text-warning fs-4"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 fw-bold">{{ pending_users }}</h3>
+                    <small class="text-muted uppercase fw-bold">Pending</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card glass-card h-100 border-0 fade-in-up delay-3">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-white p-3 me-3 shadow-sm">
+                    <i class="bi bi-check-circle text-success fs-4"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 fw-bold">{{ verified_count }}</h3>
+                    <small class="text-muted uppercase fw-bold">Verified</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card glass-card border-0 fade-in-up delay-2">
+    <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+        <h5 class="fw-bold">Registered Voters</h5>
+    </div>
+    <div class="card-body p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" style="background: transparent;">
+                <thead class="text-muted small uppercase">
+                    <tr>
+                        <th class="border-0 ps-3">Name</th>
+                        <th class="border-0">Email</th>
+                        <th class="border-0">Role</th>
+                        <th scope="col">Student ID</th>
+                        <th class="border-0">Status</th>
+                        <th class="border-0 text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td class="ps-3 fw-bold">{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            {% if user.role == 'admin' %}
+                                <span class="badge bg-danger">Admin</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Voter</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge bg-light text-dark border">{{ user.voter_id }}</span></td>
+                        <td>
+                            {% if user.verified %}
+                                <span class="badge bg-success bg-opacity-75 rounded-pill px-3">Verified</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark bg-opacity-75 rounded-pill px-3">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-3">
+                            <div class="btn-group">
+                                {% if user.id != session['user_id'] %}
+                                    {% if not user.verified %}
+                                        <a href="{{ url_for('admin.verify_user', user_id=user.id) }}" 
+                                           class="btn btn-sm btn-success rounded-pill px-3 shadow-sm"
+                                           onclick="return confirm('Verify this user?')">Verify</a>
+                                    {% elif user.role != 'admin' %}
+                                        <a href="{{ url_for('admin.unverify_user', user_id=user.id) }}" 
+                                           class="btn btn-sm btn-warning rounded-pill px-3 shadow-sm"
+                                           onclick="return confirm('Revoke verification?')">Revoke</a>
+                                    {% endif %}
+                                    {% if user.role != 'admin' %}
+                                        <a href="{{ url_for('admin.delete_user', user_id=user.id) }}" 
+                                           class="btn btn-sm btn-danger rounded-pill px-3 shadow-sm ms-1"
+                                           onclick="return confirm('Delete this user permanently?')"><i class="bi bi-trash"></i></a>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted small">Current User</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">No users found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

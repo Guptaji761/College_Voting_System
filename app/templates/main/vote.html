@@ -1,0 +1,307 @@
+{% extends "main/base.html" %}
+
+{% block title %}Voter Dashboard - Campus Election Commission{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <!-- Welcome Section -->
+        <div class="gov-card mb-4 fade-in-up">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-6 mb-2">Welcome, {{ session.user_name }}!</h1>
+                    <p class="text-muted mb-0">Voter ID: <span class="badge bg-light text-dark">{{ session.user_id }}</span></p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="d-flex flex-column align-items-md-end">
+                        <span class="badge bg-success mb-2">
+                            <i class="bi bi-check-circle-fill me-1"></i>Verified Voter
+                        </span>
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check me-1"></i>Account Active
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card fade-in-up delay-1">
+                    <div>
+                        <div class="metric-value text-primary">0</div>
+                        <label for="voter_id" class="form-label">Student ID</label>
+                    </div>
+                    <i class="bi bi-ballot-fill text-primary" style="font-size: 2rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card fade-in-up delay-2">
+                    <div>
+                        <div class="metric-value text-success">Active</div>
+                        <div class="metric-label">Account Status</div>
+                    </div>
+                    <i class="bi bi-person-check-fill text-success" style="font-size: 2rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card fade-in-up delay-3">
+                    <div>
+                        <div class="metric-value text-warning">0</div>
+                        <div class="metric-label">Available Elections</div>
+                    </div>
+                    <i class="bi bi-calendar-event-fill text-warning" style="font-size: 2rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+
+        {% if election %}
+            <!-- Active Election Section -->
+            <div class="gov-card mb-4 fade-in-up">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 mb-0">Active Election</h2>
+                    <span class="badge bg-primary">Live Now</span>
+                </div>
+                
+                <div class="mb-4">
+                    <h3 class="h5 mb-2">{{ election.title }}</h3>
+                    <p class="text-muted small mb-3">Select one candidate to cast your vote</p>
+                    
+                    <!-- Voting Progress Indicator -->
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted">Voting Progress</span>
+                            <span class="small fw-bold" id="voter-count">0 voters</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar" role="progressbar" style="width: 0%;" id="voting-progress"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('main.vote') }}" id="voteForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"/>
+                    <input type="hidden" name="candidate" id="selectedCandidate">
+                    
+                    <div class="row g-4" id="candidates-container">
+                        {% for candidate in election.candidates %}
+                        <div class="col-md-6 col-lg-4 candidate-item fade-in-up delay-{{ loop.index }}">
+                            <div class="candidate-card h-100"
+                                 onclick="selectCandidate(this, '{{ candidate.id }}')"
+                                 id="card-{{ candidate.id }}"
+                                 data-candidate-name="{{ candidate.name }}">
+                                
+                                <div class="ballot-paper">
+                                    <div class="row align-items-center">
+                                        <div class="col-8">
+                                            <div class="candidate-name">{{ candidate.name }}</div>
+                                            <div class="text-muted small mt-1">{{ candidate.party }}</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="party-symbol">
+                                                <i class="bi bi-person-badge"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" id="voteButton" class="btn btn-primary btn-lg px-5 py-3" disabled>
+                            <i class="bi bi-check2-square me-2"></i>Submit Vote
+                        </button>
+                    </div>
+                </form>
+            </div>
+        {% else %}
+            <!-- No Active Election -->
+            <div class="gov-card fade-in-up">
+                <div class="text-center py-4">
+                    <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                    <h3 class="mt-3 mb-2">No Active Elections</h3>
+                    <p class="text-muted mb-4">There are currently no active elections. Check back later or view past results.</p>
+                    
+                    <div class="row g-3 justify-content-center">
+                        <div class="col-auto">
+                            <a href="{{ url_for('main.results') }}" class="btn btn-outline-primary">
+                                <i class="bi bi-graph-up me-2"></i>View Results
+                            </a>
+                        </div>
+                        <div class="col-auto">
+                            <a href="{{ url_for('main.index') }}" class="btn btn-light">
+                                <i class="bi bi-house me-2"></i>Back to Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Elections Placeholder -->
+            <div class="gov-card mt-4 fade-in-up">
+                <h4 class="mb-3">
+                    <i class="bi bi-clock-history me-2"></i>Recent Activity
+                </h4>
+                <div class="text-center py-3">
+                    <p class="text-muted mb-0">No recent voting activity</p>
+                    <small class="text-muted">Your voting history will appear here</small>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Enhanced voting interface with animations and progress tracking
+    document.addEventListener('DOMContentLoaded', () => {
+        // Simulate loading candidates
+        const candidatesContainer = document.getElementById('candidates-container');
+        const candidatesLoading = document.getElementById('candidates-loading');
+        
+        // Show skeleton briefly for demo
+        if (candidatesContainer && candidatesLoading) {
+            candidatesContainer.style.display = 'none';
+            candidatesLoading.style.display = 'block';
+            
+            setTimeout(() => {
+                candidatesLoading.style.display = 'none';
+                candidatesContainer.style.display = 'flex';
+                candidatesContainer.classList.add('fade-in');
+            }, 800);
+        }
+        
+        // Simulate voting progress updates
+        updateVotingProgress();
+        setInterval(updateVotingProgress, 5000);
+    });
+    
+    function updateVotingProgress() {
+        const progressBar = document.getElementById('voting-progress');
+        const voterCount = document.getElementById('voter-count');
+        
+        if (progressBar && voterCount) {
+            // Simulate progress (in real app, this would come from server)
+            const currentProgress = parseInt(progressBar.style.width) || 0;
+            const newProgress = Math.min(currentProgress + Math.random() * 5, 85);
+            const voters = Math.floor(newProgress * 2); // Simulate voter count
+            
+            progressBar.style.width = newProgress + '%';
+            voterCount.textContent = `${voters} voters`;
+        }
+    }
+
+    function selectCandidate(element, candidateId) {
+        // Add ripple effect
+        const ripple = document.createElement('div');
+        ripple.className = 'ripple-effect';
+        element.appendChild(ripple);
+        
+        setTimeout(() => ripple.remove(), 600);
+        
+        // 1. Reset all cards to default state with animation
+        document.querySelectorAll('.candidate-card').forEach(card => {
+            card.classList.remove('selected');
+            card.style.transform = 'scale(1)';
+        });
+
+        // 2. Apply selected state with animation
+        element.classList.add('selected');
+        element.style.transform = 'scale(1.05)';
+        
+        // Add selection feedback
+        const candidateName = element.dataset.candidateName;
+        showNotification(`Selected: ${candidateName}`, 'success');
+
+        // 3. Update form data
+        document.getElementById('selectedCandidate').value = candidateId;
+        
+        // 4. Activate submit button with animation
+        const btn = document.getElementById('voteButton');
+        btn.disabled = false;
+        btn.classList.remove('btn-vote-disabled');
+        btn.classList.add('pulse');
+        
+        setTimeout(() => btn.classList.remove('pulse'), 1000);
+    }
+    
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3`;
+        notification.style.zIndex = '9999';
+        notification.style.minWidth = '250px';
+        notification.textContent = message;
+        notification.classList.add('slide-in');
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.classList.add('fade-out');
+            setTimeout(() => notification.remove(), 300);
+        }, 2000);
+    }
+    
+    // Enhanced form submission with loading state
+    document.getElementById('voteForm').addEventListener('submit', (e) => {
+        const btn = document.getElementById('voteButton');
+        const originalText = btn.innerHTML;
+        
+        btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Submitting...';
+        btn.disabled = true;
+        
+        // Show loading overlay
+        if (window.loadingManager) {
+            window.loadingManager.show();
+        }
+        
+        // In real app, form would submit asynchronously
+        setTimeout(() => {
+            if (window.loadingManager) {
+                window.loadingManager.hide();
+            }
+        }, 2000);
+    });
+</script>
+
+<style>
+.ripple-effect {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.6);
+    transform: scale(0);
+    animation: ripple 0.6s linear;
+    pointer-events: none;
+}
+
+@keyframes ripple {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+.candidate-card {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.candidate-card.selected {
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 20px rgba(15, 118, 110, 0.3);
+}
+
+.slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+
+.fade-out {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+</style>
+{% endblock %}

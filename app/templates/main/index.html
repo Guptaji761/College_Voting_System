@@ -1,0 +1,166 @@
+{% extends "main/base.html" %}
+
+{% block title %}Student Council Elections 2024-25{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero-landing.has-bg {
+    --hero-bg-image: url("{{ url_for('static', filename='images/vote-illustration.png') }}");
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if session.user_id and session.user_role == 'admin' %}
+<!-- Admin Dashboard -->
+<section class="election-banner">
+    <div class="container">
+        <div class="election-banner-content text-center">
+            <h1 class="election-title">
+                <i class="bi bi-balloon-fill"></i> Admin Dashboard - Elections 2024-25
+            </h1>
+            <p class="election-subtitle">
+                Complete election management and real-time monitoring
+            </p>
+            
+            <div class="election-stats justify-content-center">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-voters">15</div>
+                    <div class="stat-label">Registered Voters</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="total-candidates">3</div>
+                    <div class="stat-label">Candidates</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="votes-cast">0</div>
+                    <div class="stat-label">Votes Cast</div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <a href="{{ url_for('admin.admin') }}" class="btn btn-light btn-lg px-4 me-3">
+                    <i class="bi bi-gear-fill"></i> Admin Panel
+                </a>
+                <a href="{{ url_for('main.results') }}" class="btn btn-outline-light btn-lg px-4">
+                    <i class="bi bi-graph-up"></i> View Results
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Stats Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-people-fill text-primary"></i> User Management
+                        </h5>
+                        <p class="card-text">Manage voter registrations and verify accounts.</p>
+                        <a href="{{ url_for('admin.manage_users') }}" class="btn btn-primary btn-sm">
+                            Manage Users
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-person-plus-fill text-success"></i> Candidate Management
+                        </h5>
+                        <p class="card-text">Add and manage election candidates.</p>
+                        <a href="{{ url_for('admin.manage_candidates') }}" class="btn btn-success btn-sm">
+                            Manage Candidates
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% else %}
+<!-- Public Homepage - Hero Section -->
+<section class="hero-landing has-bg">
+    <div class="container">
+        <div class="hero-inner">
+            <div class="hero-content fade-in-up">
+                <h1 class="hero-title">Student Council Elections 2024-25</h1>
+                <p class="hero-subtitle">Official electronic voting platform. Secure, transparent, and fair elections for our college community.</p>
+                <div class="hero-actions">
+                    {% if session.user_id %}
+                        <a href="{{ url_for('main.vote') }}" class="btn btn-vote">
+                            <i class="bi bi-check2-square"></i> VOTE
+                        </a>
+                        <a href="{{ url_for('main.results') }}" class="btn btn-outline-primary ms-2">View Results</a>
+                        <a href="{{ url_for('auth.logout') }}" class="btn btn-link ms-2">Logout</a>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-vote">
+                            <i class="bi bi-box-arrow-in-right"></i> VOTE
+                        </a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary ms-2">Join now</a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Added Hero Visual for "Hero Mode" and Animations -->
+            <div class="hero-visual fade-in-up delay-2">
+                <div class="hero-illustration pulse">
+                    <i class="bi bi-box2-heart hero-icon hero-icon-1 delay-1"></i>
+                    <i class="bi bi-person-check hero-icon hero-icon-2 delay-2"></i>
+                    <i class="bi bi-bar-chart-steps hero-icon hero-icon-3 delay-3"></i>
+                    <i class="bi bi-shield-check hero-icon hero-icon-4"></i>
+                    <i class="bi bi-ui-checks bi-ballot"></i>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</section>
+
+<!-- Election Information Section -->
+<section class="election-info-section">
+    <div class="container">
+        <div class="election-info-card">
+            <h2 class="election-info-title">Election Information</h2>
+            <div class="election-info-grid">
+                <div class="info-card fade-in-up delay-1">
+                    <div class="info-card-icon">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <h3 class="info-card-title">Voting Period</h3>
+                    <p class="info-card-desc">Feb 6 – Feb 9, 2026</p>
+                </div>
+                <div class="info-card fade-in-up delay-2">
+                    <div class="info-card-icon">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+                    <h3 class="info-card-title">Secure Voting</h3>
+                    <p class="info-card-desc">One vote per verified voter</p>
+                </div>
+                <div class="info-card fade-in-up delay-3">
+                    <div class="info-card-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <h3 class="info-card-title">Real-time Results</h3>
+                    <p class="info-card-desc">Live vote counting</p>
+                </div>
+                <div class="info-card fade-in-up" style="animation-delay: 0.2s">
+                    <div class="info-card-icon">
+                        <i class="bi bi-check2-all"></i>
+                    </div>
+                    <h3 class="info-card-title">Transparent Process</h3>
+                    <p class="info-card-desc">Auditable and fair</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endif %}
+{% endblock %}

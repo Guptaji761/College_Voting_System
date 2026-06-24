@@ -1,0 +1,57 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Add Candidate - BALLOTBOXX{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center mb-4 fade-in-up">
+            <a href="{{ url_for('admin.admin') }}" class="btn btn-light btn-sm rounded-circle me-3 shadow-sm">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div>
+                <h2 class="fw-bold mb-0">Add Candidate</h2>
+                <p class="text-muted mb-0">Register a candidate for an election</p>
+            </div>
+        </div>
+
+        <div class="card glass-card border-0 fade-in-up delay-1 p-4">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.add_candidate') }}" novalidate>
+                    {{ form.csrf_token }}
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Select Election</label>
+                        {{ form.election_id(class="form-select") }}
+                        {% for error in form.election_id.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form.name.label(class="form-label") }}
+                        {{ form.name(class="form-control", placeholder="Candidate Full Name") }}
+                    </div>
+                    
+                    <div class="row mb-5">
+                        <div class="col-md-6">
+                            {{ form.party.label(class="form-label") }}
+                            {{ form.party(class="form-control", placeholder="Party Name (Optional)") }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.symbol.label(class="form-label") }}
+                            {{ form.symbol(class="form-control", placeholder="Symbol (e.g. 🌟)") }}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg shadow-lg">
+                            <i class="bi bi-person-plus-fill me-2"></i> Register Candidate
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}  

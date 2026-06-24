@@ -1,0 +1,132 @@
+{% extends "main/base.html" %}
+
+{% block title %}Election Results - Campus Election Commission{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        
+        <div class="results-header mb-5 fade-in-up">
+            <h1 class="mb-0" style="font-size: 1.375rem;">Results</h1>
+            <p class="text-muted small mb-0 mt-1">Official data</p>
+        </div>
+
+        {% if results_data %}
+            {% for result in results_data %}
+            <div class="gov-card mb-5 fade-in-up delay-{{ loop.index }}">
+                <div class="card-header bg-transparent border-0 pb-0 pt-4 px-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="fw-bold mb-0">{{ result.election.title }}</h3>
+                        <span class="badge bg-light text-dark border">
+                            <i class="bi bi-clock me-1"></i> Ended: {{ result.election.end_date.strftime('%d %b %Y') }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4">
+                    {% set total_votes = result.results|sum(attribute='votes') %}
+                    {% if result.results %}
+                        {% set winner = result.results[0] %}
+                        <div class="alert alert-glass alert-winner mb-4 d-flex align-items-center">
+                            <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
+                                <i class="bi bi-trophy-fill text-success fs-4"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted small text-uppercase" style="letter-spacing: 0.05em;">Winner</small>
+                                <p class="mb-0 fw-bold fs-5">{{ winner.name }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Party</th>
+                                    <th style="width: 40%;">Vote Share</th>
+                                    <th class="text-end">Vote Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for candidate in result.results %}
+                                {% set percentage = (candidate.votes / total_votes * 100) if total_votes > 0 else 0 %}
+                                <tr>
+                                    <td class="fw-bold">{{ candidate.name }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ candidate.party or '-' }}</span></td>
+                                    <td>
+                                        <div class="result-vote-share">
+                                            <div class="progress result-progress-wrap">
+                                                <div class="progress-bar result-progress {% if loop.first %}leading{% endif %}" role="progressbar" 
+                                                     style="width: 0%;"
+                                                     data-width="{{ percentage }}"
+                                                     aria-valuenow="{{ percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                                    <span class="result-percent">{{ "%.1f" | format(percentage) }}%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end fw-bold">{{ candidate.votes }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Summary Statistics -->
+                    <div class="row mt-4 pt-3 border-top">
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <div>
+                                    <small class="text-muted">Total Votes</small>
+                                    <h4 class="mb-0 fw-bold">{{ total_votes }}</h4>
+                                </div>
+                                <i class="bi bi-people-fill text-primary fs-3"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <div>
+                                    <small class="text-muted">Candidates</small>
+                                    <h4 class="mb-0 fw-bold">{{ result.results|length }}</h4>
+                                </div>
+                                <i class="bi bi-person-badge-fill text-primary fs-3"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <div>
+                                    <small class="text-muted">Status</small>
+                                    <h4 class="mb-0 fw-bold text-success">Final</h4>
+                                </div>
+                                <i class="bi bi-check-circle-fill text-success fs-3"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+<div class="text-center py-5">
+            <div class="gov-card d-inline-block p-5">
+                <h3 class="mb-2" style="font-size: 1.25rem;">No results yet</h3>
+                <p class="text-muted small mb-0">Results will appear after voting ends.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll('.result-progress').forEach(function(bar, i) {
+            var width = parseFloat(bar.getAttribute('data-width')) || 0;
+            setTimeout(function() {
+                bar.style.width = width + '%';
+            }, 80 * (i + 1));
+        });
+    });
+</script>
+{% endblock %}

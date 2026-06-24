@@ -1,0 +1,166 @@
+{% extends "main/base.html" %}
+
+{% block title %}Secure Login - Campus Election Commission{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Premium Animated Background */
+  body.page-bg::before {
+      display: none !important; /* Remove the global white overlay entirely */
+  }
+  
+  .animated-bg {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: linear-gradient(120deg, #1e1b4b, #312e81, #4338ca, #3730a3);
+      background-size: 300% 300%;
+      animation: gradientShift 15s ease infinite;
+      z-index: -2;
+  }
+  
+  @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+  }
+
+  /* Floating Orbs for extra depth */
+  .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      z-index: -1;
+      animation: floatOrb 10s infinite alternate ease-in-out;
+  }
+  .orb-1 { width: 300px; height: 300px; background: rgba(99, 102, 241, 0.4); top: -10%; left: -10%; animation-delay: 0s; }
+  .orb-2 { width: 400px; height: 400px; background: rgba(168, 85, 247, 0.3); bottom: -10%; right: -10%; animation-delay: -5s; }
+  .orb-3 { width: 250px; height: 250px; background: rgba(56, 189, 248, 0.3); top: 40%; left: 60%; animation-duration: 15s; }
+
+  @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(50px, 50px) scale(1.1); }
+  }
+
+  /* Enhancing the card to premium glassmorphism */
+  .auth-card-glass {
+      background: rgba(255, 255, 255, 0.1) !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+      color: #ffffff !important;
+  }
+  
+  .auth-card-glass .text-muted { color: rgba(255, 255, 255, 0.7) !important; }
+  .auth-card-glass h2, .auth-card-glass label { color: #ffffff !important; }
+  .auth-card-glass .form-control {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+  }
+  .auth-card-glass .form-control:focus {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+  }
+  .auth-card-glass .form-control::placeholder { color: rgba(255, 255, 255, 0.4); }
+  
+  .auth-card-glass .security-warning {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+  }
+  
+  .auth-card-glass .security-disclaimer {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.5);
+  }
+  
+  .auth-card-glass .btn-primary {
+      background: linear-gradient(135deg, #6366F1, #A855F7);
+      border: none;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+      transition: all 0.3s ease;
+  }
+  .auth-card-glass .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 25px rgba(99, 102, 241, 0.6);
+  }
+  
+  .auth-card-glass .auth-card-icon {
+      background: rgba(255, 255, 255, 0.1);
+      color: #A855F7;
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+  }
+  
+  /* Continuous slow pulse for the card */
+  @keyframes subtleGlow {
+      0% { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 rgba(168, 85, 247, 0); }
+      50% { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 30px rgba(168, 85, 247, 0.15); }
+      100% { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 rgba(168, 85, 247, 0); }
+  }
+  .card-glow-anim {
+      animation: subtleGlow 4s infinite alternate;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="animated-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<div class="row justify-content-center align-items-center" style="min-height: 80vh; position: relative; z-index: 10;">
+    <div class="col-md-5 col-lg-4">
+        <div class="gov-card auth-card auth-card-glass fade-in-up card-glow-anim">
+            <div class="auth-card-header text-center mb-4">
+                <div class="auth-card-icon rounded-circle pulse">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <h2 class="mb-1 mt-3" style="font-size: 1.375rem;">Sign in</h2>
+                <p class="text-muted small mb-0">Campus Election Commission</p>
+            </div>
+            <div class="security-warning fade-in-up delay-1">
+                <i class="bi bi-info-circle me-2"></i>For authorized students only.
+            </div>
+            
+            <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+                {{ form.csrf_token }}
+                
+                <div class="mb-4 fade-in-up delay-1">
+                    <label class="form-label">College Email Address</label>
+                    {{ form.email(class="form-control", placeholder="student@college.edu") }}
+                    {% for error in form.email.errors %}
+                        <div class="text-danger small mt-1 ps-2">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="mb-5 fade-in-up delay-2">
+                    <label class="form-label">Password</label>
+                    {{ form.password(class="form-control", placeholder="••••••••") }}
+                    {% for error in form.password.errors %}
+                        <div class="text-danger small mt-1 ps-2">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="d-grid mb-4 fade-in-up delay-3">
+                    {{ form.submit(class="btn btn-primary btn-lg") }}
+                </div>
+            </form>
+            
+            <!-- Security Disclaimer -->
+            <div class="security-disclaimer">
+                Your IP is logged for security.
+            </div>
+
+            <p class="text-center pt-4 mb-0 text-muted small" style="border-top: 1px solid var(--border);">
+                New? <a href="{{ url_for('auth.register') }}" class="text-primary text-decoration-none">Register</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Manage Candidates - BALLOTBOXX{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5 fade-in-up">
+    <div>
+        <h2 class="fw-bold">Manage Candidates</h2>
+        <p class="text-muted mb-0">View and remove election candidates</p>
+    </div>
+    <a href="{{ url_for('admin.add_candidate') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
+        <i class="bi bi-person-plus me-2"></i> Add Candidate
+    </a>
+</div>
+
+<div class="card glass-card border-0 fade-in-up delay-1">
+    <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+        <h5 class="fw-bold">All Candidates</h5>
+    </div>
+    <div class="card-body p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" style="background: transparent;">
+                <thead class="text-muted small uppercase">
+                    <tr>
+                        <th class="border-0 ps-3">Name</th>
+                        <th class="border-0">Party</th>
+                        <th class="border-0">Symbol</th>
+                        <th class="border-0">Election</th>
+                        <th class="border-0">Status</th>
+                        <th class="border-0 text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidate in candidates %}
+                    <tr>
+                        <td class="ps-3 fw-bold">{{ candidate.name }}</td>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ candidate.party or 'Independent' }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info bg-opacity-75 text-white rounded-pill">{{ candidate.symbol or '-' }}</span>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-dark">{{ candidate.election.title }}</span>
+                            <br><small class="text-muted">ID: {{ candidate.election.id }}</small>
+                        </td>
+                        <td>
+                            {% if candidate.election.status == 'active' %}
+                                <span class="badge bg-success bg-opacity-75 rounded-pill">Active</span>
+                            {% elif candidate.election.status == 'ended' %}
+                                <span class="badge bg-warning text-dark bg-opacity-75 rounded-pill">Ended</span>
+                            {% else %}
+                                <span class="badge bg-secondary bg-opacity-75 rounded-pill">Scheduled</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-3">
+                            {% if candidate.election.status != 'active' %}
+                                <a href="{{ url_for('admin.delete_candidate', candidate_id=candidate.id) }}" 
+                                   class="btn btn-sm btn-outline-danger rounded-circle"
+                                   onclick="return confirm('Delete this candidate?')"
+                                   title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm btn-light rounded-circle text-muted" disabled title="Cannot delete during active election">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">No candidates found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

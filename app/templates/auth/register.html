@@ -1,0 +1,119 @@
+{% extends "main/base.html" %}
+
+{% block title %}Student Registration - Campus Election Commission{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center" style="min-height: 70vh;">
+    <div class="col-md-8 col-lg-6">
+        <div class="gov-card auth-card fade-in-up">
+            <div class="auth-card-header text-center mb-4">
+                <div class="auth-card-icon rounded-circle">
+                    <i class="bi bi-person-plus"></i>
+                </div>
+                <h2 class="mb-1 mt-3" style="font-size: 1.375rem;">Register</h2>
+                <p class="text-muted small mb-0">Campus Election Commission</p>
+            </div>
+            <div class="security-warning">
+                <i class="bi bi-info-circle me-2"></i>For authorized students only.
+            </div>
+            
+            <!-- Progress Indicator -->
+            <div class="progress mb-4" style="height: 6px;">
+                <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            
+            <form id="registration-form" method="POST" action="{{ url_for('auth.register') }}" novalidate>
+                {{ form.csrf_token }}
+                
+                <!-- Step 1: Personal Information -->
+                <div class="form-section" data-step="1">
+                    <h5 class="mb-3">Personal Information</h5>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Full Name</label>
+                            {{ form.name(class="form-control", placeholder="John Doe", required="required") }}
+                            {% for error in form.name.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Contact Information -->
+                <div class="form-section" data-step="2">
+                    <h5 class="mb-3">Contact Information</h5>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-12">
+                            <label class="form-label">College Email</label>
+                            {{ form.email(class="form-control", placeholder="student@college.edu", required="required") }}
+                            {% for error in form.email.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Security Setup -->
+                <div class="form-section" data-step="3">
+                    <h5 class="mb-3">Security Setup</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Password</label>
+                            {{ form.password(class="form-control", required="required") }}
+                            <div class="form-text">Use 8+ characters with mixed case, numbers, and symbols</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Confirm Password</label>
+                            {{ form.confirm_password(class="form-control", required="required") }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-grid mb-4">
+                    {{ form.submit(class="btn btn-primary") }}
+                </div>
+            </form>
+            
+            <!-- Security Disclaimer -->
+            <div class="security-disclaimer">
+                Your IP is logged for security.
+            </div>
+
+            <p class="text-center pt-4 mb-0 text-muted small" style="border-top: 1px solid var(--border);">
+                Already registered? <a href="{{ url_for('auth.login') }}" class="text-primary text-decoration-none">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+// Enhanced registration form with progress tracking
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('registration-form');
+    const progressBar = document.querySelector('.progress-bar');
+    const sections = document.querySelectorAll('.form-section');
+    
+    function updateProgress() {
+        let completedSections = 0;
+        
+        sections.forEach(section => {
+            const inputs = section.querySelectorAll('input[required]');
+            const allFilled = Array.from(inputs).every(input => input.value.trim() !== '');
+            
+            if (allFilled) {
+                completedSections++;
+            }
+        });
+        
+        const progress = (completedSections / sections.length) * 100;
+        progressBar.style.width = `${progress}%`;
+        progressBar.setAttribute('aria-valuenow', progress);
+    }
+    
+    // Add input listeners to update progress
+    form.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', updateProgress);
+        input.addEventListener('blur', updateProgress);
+    });
+    
+    // Initialize progress
+    updateProgress();
+});
+</script>
+{% endblock %}
